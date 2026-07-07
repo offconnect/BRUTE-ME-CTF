@@ -1,141 +1,158 @@
-🔐 BRUTE-ME CTF Walkthrough
+# 🔐 BRUTE-ME CTF Walkthrough
 
-<p align="center">"Platform" (https://img.shields.io/badge/Platform-CTF-blue?style=for-the-badge)
-"Difficulty" (https://img.shields.io/badge/Difficulty-Easy-success?style=for-the-badge)
-"Category" (https://img.shields.io/badge/Category-Linux-orange?style=for-the-badge)
-"Status" (https://img.shields.io/badge/Status-Root_Access_Achieved-red?style=for-the-badge)
+<p align="center">
 
-</p>---
+![Platform](https://img.shields.io/badge/Platform-CTF-blue?style=for-the-badge)
+![Difficulty](https://img.shields.io/badge/Difficulty-Easy-success?style=for-the-badge)
+![OS](https://img.shields.io/badge/OS-Linux-orange?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Root_Access_Achieved-red?style=for-the-badge)
+![Author](https://img.shields.io/badge/Author-Avinash%20Patil-black?style=for-the-badge)
 
-📖 Overview
-
-BRUTE-ME is a beginner-friendly Linux Capture The Flag (CTF) machine that demonstrates how proper enumeration, directory discovery, credential attacks, and privilege escalation can lead to full system compromise.
-
-The objective was to enumerate the target, discover hidden resources, obtain valid credentials, and escalate privileges to root.
+</p>
 
 ---
 
-🎯 Objectives
+# 📖 Overview
+
+**BRUTE-ME** is a beginner-friendly Linux Capture The Flag (CTF) machine designed to demonstrate the importance of enumeration, credential attacks, and privilege escalation.
+
+The objective was to identify exposed services, discover hidden resources, obtain valid credentials, and escalate privileges to gain full root access.
+
+---
+
+# 🎯 Objectives
 
 - Perform network reconnaissance
-- Identify open services
 - Enumerate web directories
-- Analyze discovered files
+- Discover hidden resources
 - Obtain valid credentials
-- Access the target system
-- Escalate privileges
-- Capture root access
+- Gain initial access
+- Enumerate privileges
+- Escalate to root
+- Document the attack path
 
 ---
 
-🛠️ Tools Used
+# 🛠️ Tools Used
 
-- Nmap
-- Directory Enumeration Tool
-- Hydra
-- FTP
-- Linux Terminal
-
----
-
-⚙️ Methodology
-
-Phase 1 — Network Enumeration
-
-Started with a network scan using Nmap to identify available services.
-
-Open Ports
-
-Port| Service
-21| FTP
-80| HTTP
-
-This confirmed that both FTP and the web server were accessible.
+| Tool | Purpose |
+|------|----------|
+| Nmap | Network Enumeration |
+| Gobuster / Dirb | Directory Enumeration |
+| Hydra | FTP Brute Force |
+| FTP | Initial Access |
+| Linux Terminal | Privilege Escalation |
 
 ---
 
-Phase 2 — Directory Enumeration
-
-Performed directory brute forcing against the web application.
-
-A robots.txt file was discovered.
-
-The file contained a list of words that appeared useful for further enumeration.
+# ⚙️ Attack Methodology
 
 ---
 
-Phase 3 — Wordlist Preparation
+## 🔍 Step 1 — Network Enumeration
 
-The contents of robots.txt were saved into two separate files:
+Performed an Nmap scan against the target.
 
-- users.txt
-- pass.txt
+### Open Ports
 
-These files were used as the username and password lists for authentication testing.
+| Port | Service |
+|------|----------|
+| 21 | FTP |
+| 80 | HTTP |
+
+This revealed that the machine exposed both FTP and HTTP services.
 
 ---
 
-Phase 4 — Credential Discovery
+## 🌐 Step 2 — Directory Enumeration
 
-A controlled brute-force attack was performed against the FTP service using Hydra.
+Performed directory brute forcing on the HTTP service.
+
+A **robots.txt** file was discovered.
+
+The file contained a list of words that could potentially be used for authentication.
+
+---
+
+## 📄 Step 3 — Wordlist Preparation
+
+Created two separate files from the contents of **robots.txt**.
+
+```
+users.txt
+pass.txt
+```
+
+The same discovered words were placed into both files for testing.
+
+---
+
+## 🔓 Step 4 — Credential Discovery
+
+Performed a controlled brute-force attack against the FTP service using **Hydra**.
 
 Hydra successfully identified:
 
-- Valid Username
-- Valid Password
+- ✅ Valid Username
+- ✅ Valid Password
 
-The discovered credentials allowed successful authentication.
-
----
-
-Phase 5 — Initial Access
-
-Logged into the target using the valid credentials.
-
-After gaining shell access, local enumeration was performed to inspect user permissions.
+The discovered credentials provided access to the target machine.
 
 ---
 
-Phase 6 — Privilege Escalation
+## 💻 Step 5 — Initial Access
 
-Checked sudo permissions using:
+Authenticated to the FTP service using the discovered credentials.
 
+Performed local enumeration after obtaining access.
+
+---
+
+## 🚀 Step 6 — Privilege Escalation
+
+Enumerated sudo permissions.
+
+```bash
 sudo -l
+```
 
-The configuration allowed privilege escalation.
+The machine contained a sudo configuration that allowed privilege escalation.
 
-Switched to the root account using:
+Switched to the root account.
 
+```bash
 sudo su
+```
 
-Successfully obtained root access.
+Successfully obtained **Root Access**.
 
 ---
 
-📊 Attack Flow
+# 📊 Attack Flow
 
+```text
 Nmap Scan
       │
       ▼
-Identify Open Ports
+Open Ports Found
       │
       ▼
 Directory Enumeration
       │
       ▼
-Discover robots.txt
+robots.txt Discovered
       │
       ▼
 Create Username & Password Lists
       │
       ▼
-Hydra Brute Force (FTP)
+Hydra FTP Brute Force
       │
       ▼
-Obtain Valid Credentials
+Valid Credentials
       │
       ▼
-Login to Target
+FTP Login
       │
       ▼
 sudo -l
@@ -145,48 +162,65 @@ sudo su
       │
       ▼
 Root Access Achieved
+```
 
 ---
 
-🔍 Skills Practiced
+# 📂 Skills Practiced
 
 - Network Enumeration
-- Service Enumeration
 - Directory Enumeration
-- robots.txt Analysis
-- Wordlist Preparation
-- FTP Authentication
+- Information Gathering
 - Credential Attacks
+- FTP Authentication
 - Linux Enumeration
 - Sudo Enumeration
-- Linux Privilege Escalation
+- Privilege Escalation
 
 ---
 
-📚 Key Learning Outcomes
+# 📚 Key Takeaways
 
-- Enumeration is the most important phase of penetration testing.
-- Publicly exposed files may leak sensitive information.
+- Enumeration is the foundation of penetration testing.
+- Hidden files such as `robots.txt` can expose valuable information.
 - Weak credentials remain a common security issue.
-- Hydra is effective for testing authentication when used in authorized environments.
-- Misconfigured sudo permissions can result in complete system compromise.
+- Proper sudo configuration is critical to system security.
+- Small findings can lead to complete system compromise.
 
 ---
 
-⚠️ Disclaimer
+# 🧠 Learning Outcomes
 
-This repository is created solely for educational purposes.
-
-All activities described were performed inside an authorized Capture The Flag (CTF) environment designed for cybersecurity learning.
-
-Do not use these techniques against systems without explicit permission.
+- Improved Linux enumeration techniques.
+- Practiced credential attacks in a controlled environment.
+- Strengthened privilege escalation methodology.
+- Reinforced the importance of systematic reconnaissance.
 
 ---
 
-👨‍💻 Author
+# ⚠️ Disclaimer
 
-Avinash Patil
+This repository is intended **solely for educational purposes**.
 
-Cybersecurity Enthusiast | Ethical Hacking | Penetration Testing | CTF Player
+All techniques demonstrated were performed within an authorized Capture The Flag (CTF) environment.
 
-Learning through hands-on labs, real-world scenarios, and Capture The Flag challenges to strengthen practical cybersecurity skills.
+Do **not** attempt these techniques against systems without explicit authorization.
+
+---
+
+# 👨‍💻 Author
+
+## Avinash Patil
+
+**Cybersecurity Enthusiast | Ethical Hacker | Penetration Tester | CTF Player**
+
+- 🔗 LinkedIn: https://www.linkedin.com/in/your-profile
+- 💻 GitHub: https://github.com/your-username
+
+---
+
+<p align="center">
+
+⭐ If you found this walkthrough useful, consider giving the repository a star.
+
+</p>
